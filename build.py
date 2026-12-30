@@ -85,6 +85,8 @@ C_SOURCES = [
     "kernel/install.c",
     "kernel/bootsector.c",
     "drivers/vga.c",
+    "drivers/gfx.c",
+    "kernel/gui.c",
     "drivers/serial.c",
     "drivers/timer.c",
     "drivers/keyboard.c",

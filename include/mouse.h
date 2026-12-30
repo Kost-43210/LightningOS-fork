@@ -9,4 +9,11 @@ void mouse_init(void);
 int  mouse_device_id(void);
 bool mouse_present(void);
 
+/* Absolute cursor position, clamped to a caller-supplied screen size, plus
+   the current button state. Tracked unconditionally by the IRQ handler so
+   the GUI can just poll it. */
+void mouse_get_state(int *x, int *y, bool *left, bool *right);
+void mouse_set_position(int x, int y);
+void mouse_set_bounds(int w, int h);
+
 #endif

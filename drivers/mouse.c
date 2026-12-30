@@ -22,6 +22,17 @@ static int     packet_size = 3;
 static int     device_id;
 static bool    present;
 
+static int     cursor_x, cursor_y;
+static int     bound_w = 320, bound_h = 200;
+static bool    button_left, button_right;
+
+static int clampi(int v, int lo, int hi)
+{
+    if (v < lo) return lo;
+    if (v > hi) return hi;
+    return v;
+}
+
 /* The controller is slow; give up rather than hang forever if no mouse is
    attached and the status bits never settle. */
 static bool wait_writable(void)
@@ -103,6 +114,18 @@ static void mouse_callback(registers_t *regs)
         return;
     packet_index = 0;
 
+    button_left  = (packet[0] & 0x01) != 0;
+    button_right = (packet[0] & 0x02) != 0;
+
+    /* Overflow bits mean the hardware dropped a sample; better to ignore the
+       delta than to warp the cursor across the screen. */
+    if (!(packet[0] & 0xC0)) {
+        int8_t dx = (int8_t)packet[1];
+        int8_t dy = (int8_t)packet[2];
+        cursor_x = clampi(cursor_x + dx, 0, bound_w - 1);
+        cursor_y = clampi(cursor_y - dy, 0, bound_h - 1); /* PS/2 Y is inverted */
+    }
+
     if (packet_size < 4)
         return;                     /* no wheel on this device */
 
@@ -160,3 +183,25 @@ void mouse_init(void)
 
 int  mouse_device_id(void) { return device_id; }
 bool mouse_present(void)   { return present; }
+
+void mouse_get_state(int *x, int *y, bool *left, bool *right)
+{
+    if (x) *x = cursor_x;
+    if (y) *y = cursor_y;
+    if (left) *left = button_left;
+    if (right) *right = button_right;
+}
+
+void mouse_set_position(int x, int y)
+{
+    cursor_x = clampi(x, 0, bound_w - 1);
+    cursor_y = clampi(y, 0, bound_h - 1);
+}
+
+void mouse_set_bounds(int w, int h)
+{
+    bound_w = w;
+    bound_h = h;
+    cursor_x = clampi(cursor_x, 0, bound_w - 1);
+    cursor_y = clampi(cursor_y, 0, bound_h - 1);
+}

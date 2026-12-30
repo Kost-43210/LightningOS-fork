@@ -16,6 +16,7 @@
 #include "task.h"
 #include "banner.h"
 #include "version.h"
+#include "gui.h"
 
 #define LINE_MAX 256
 #define ARG_MAX  16
@@ -226,6 +227,7 @@ static void cmd_help(void)
         { "logout",    "end the session, back to login" },
         { "reboot",    "restart the machine" },
         { "shutdown",  "power the machine off" },
+        { "gui",       "graphical desktop (mode 13h, mouse driven)" },
     };
 
     kprintf("LightningOS shell (lsh). Built-in commands:\n");
@@ -1147,6 +1149,9 @@ static void execute(char *line)
         shell_banner();
     } else if (strcmp(name, "sleep") == 0) {
         sleep_ms(argc > 1 ? (uint32_t)parse_int(argv[1]) : 0);
+    } else if (strcmp(name, "gui") == 0) {
+        gui_run();
+        vga_clear();
     } else if (strcmp(name, "reboot") == 0) {
         cmd_reboot();
     } else if (strcmp(name, "shutdown") == 0 || strcmp(name, "poweroff") == 0 ||
